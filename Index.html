@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mon Budget Thaïlande</title>
+<style>
+body{font-family:Arial;background:#f0f5f2;margin:15px;color:#183b30}
+h1{text-align:center;color:#087c67}
+section{background:white;padding:16px;border-radius:12px;margin:15px 0}
+input,select,button{width:100%;padding:12px;margin:7px 0;box-sizing:border-box;font-size:16px}
+button{background:#087c67;color:white;border:0;border-radius:8px}
+.solde{font-size:28px;font-weight:bold;color:#087c67}
+li{padding:10px;border-bottom:1px solid #ddd}
+</style>
+</head>
+<body>
+<h1>🇹🇭 Mon Budget Thaïlande</h1>
+
+<section>
+<h2>Mon budget</h2>
+<label>Budget de départ (€)</label>
+<input type="number" id="budget" value="2000">
+<label>1 euro = combien de bahts ?</label>
+<input type="number" id="taux" value="40">
+<button onclick="enregistrer()">Enregistrer</button>
+<p>Total dépensé : <b id="total">0 €</b></p>
+<p>Il me reste :</p>
+<div class="solde" id="reste">2000 €</div>
+</section>
+
+<section>
+<h2>Nouvelle dépense</h2>
+<input id="nom" placeholder="Ex : Restaurant">
+<input type="number" id="montant" placeholder="Montant">
+<select id="devise">
+<option value="THB">Bahts thaïlandais ฿</option>
+<option value="EUR">Euros €</option>
+</select>
+<button onclick="ajouter()">Ajouter la dépense</button>
+</section>
+
+<section>
+<h2>Historique</h2>
+<ul id="liste"></ul>
+</section>
+
+<script>
+let donnees=JSON.parse(localStorage.getItem("thaiBudget"))||
+{budget:2000,taux:40,depenses:[]};
+
+function sauvegarder(){
+localStorage.setItem("thaiBudget",JSON.stringify(donnees));
+}
+
+function enregistrer(){
+let b=Number(document.getElementById("budget").value);
+let t=Number(document.getElementById("taux").value);
+if(b<0||t<=0){alert("Vérifie les montants");return;}
+donnees.budget=b;
+donnees.taux=t;
+sauvegarder();
+afficher();
+}
+
+function ajouter(){
+let nom=document.getElementById("nom").value;
+let montant=Number(document.getElementById("montant").value);
+let devise=document.getElementById("devise").value;
+if(!nom.trim()||montant<=0||donnees.taux<=0){
+alert("Vérifie la dépense");return;
+}
+let euros=devise==="THB"?montant/donnees.taux:montant;
+donnees.depenses.push({nom,montant,devise,euros});
+sauvegarder();
+document.getElementById("nom").value="";
+document.getElementById("montant").value="";
+afficher();
+}
+
+function afficher(){
+document.getElementById("budget").value=donnees.budget;
+document.getElementById("taux").value=donnees.taux;
+let total=donnees.depenses.reduce((s,d)=>s+d.euros,0);
+document.getElementById("total").textContent=total.toFixed(2)+" €";
+document.getElementById("reste").textContent=
+(donnees.budget-total).toFixed(2)+" €";
+let liste=document.getElementById("liste");
+liste.innerHTML="";
+donnees.depenses.forEach(d=>{
+let li=document.createElement("li");
+li.textContent=d.nom+" : "+d.montant+" "+d.devise+
+" = "+d.euros.toFixed(2)+" €";
+liste.appendChild(li);
+});
+}
+afficher();
+</script>
+</body>
+</html>
